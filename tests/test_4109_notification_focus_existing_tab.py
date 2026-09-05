@@ -103,9 +103,13 @@ def test_test_notification_without_sid_still_targets_current_page_for_reuse():
     assert "const url=sessionless?rootWithPanelIntent:(sid?`${location.origin}${_sessionUrlForSid(sid)}`:location.href);" in MESSAGES_SRC
     assert "const rootWithPanelIntent=panel" in MESSAGES_SRC
     assert "panel=${encodeURIComponent(panel)}" in MESSAGES_SRC
-    assert "sendBrowserNotification('Hermes test','Notifications are ready.',{force:true});" in (
-        ROOT / "static" / "index.html"
-    ).read_text(encoding="utf-8")
+    # The "Send test" button now also fires a real server-side Web Push
+    # (VAPID), so the local call moved into _testWebPush() in messages.js.
+    # It still passes {force:true} and no sessionless marker, so the #7652
+    # invariant (the test notification targets the current page for
+    # click-reuse) is unchanged.
+    assert "_testWebPush();" in (ROOT / "static" / "index.html").read_text(encoding="utf-8")
+    assert "sendBrowserNotification('Hermes test','Notifications are ready.',{force:true});" in MESSAGES_SRC
 
 
 def test_service_worker_update_delivery_keeps_versioned_no_store_route():
